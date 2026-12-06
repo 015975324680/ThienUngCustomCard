@@ -71,15 +71,10 @@ function s.attackop(e,tp,eg,ep,ev,re,r,rp)
     local atk, def = s.gettextatkdef(d)
     
     if Duel.SendtoGrave(d,REASON_EFFECT)>0 then
-        Debug.Message("Sent to the GY")
         
         if d:IsLocation(LOCATION_GRAVE) then
-            Debug.Message("Location GY")
             
             if a:IsFaceup() and a:IsLocation(LOCATION_MZONE) and a:IsControler(tp) then
-                Debug.Message("Attacker Face-up and Location MZone")
-                Debug.Message(atk)
-                Debug.Message(def)
                 
                 local c=e:GetHandler()
                 local e1=Effect.CreateEffect(c)
