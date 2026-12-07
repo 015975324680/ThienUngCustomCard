@@ -5,6 +5,9 @@
 local s,id,o=GetID()
 function s.initial_effect(c)
     c:EnableReviveLimit()
+    
+    -------------------- Summon Procedure --------------------
+    
     --Pendulum Procedure
     Pendulum.AddProcedure(c,true)
     --Fusion Material
@@ -42,35 +45,8 @@ function s.initial_effect(c)
     e2:SetValue(s.splimit)
     c:RegisterEffect(e2)
     
-    -- Pendulum Effect --
+    -------------------- Pendulum Effect --------------------
     
-    --Your opponent cannot activate Monster effects in their Hand during their turn only
-    local e3=Effect.CreateEffect(c)
-    e3:SetType(EFFECT_TYPE_FIELD)
-    e3:SetCode(EFFECT_CANNOT_ACTIVATE)
-    e3:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-    e3:SetRange(LOCATION_PZONE)
-    e3:SetTargetRange(0,1)
-    e3:SetValue(function(e,re,tp)
-                    return tp==1-e:GetHandlerPlayer()
-                        and re:IsActiveType(TYPE_MONSTER)
-                        and re:GetHandler():IsLocation(LOCATION_HAND)
-                end)
-    e3:SetCondition(function(e)
-                        return Duel.IsTurnPlayer(1-e:GetHandlerPlayer())
-                            end)
-    c:RegisterEffect(e3)
-    --Your opponent cannot Set Spells/Traps card during their turn only
-    local e4=Effect.CreateEffect(c)
-    e4:SetType(EFFECT_TYPE_FIELD)
-    e4:SetCode(EFFECT_CANNOT_SSET)
-    e4:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-    e4:SetRange(LOCATION_PZONE)
-    e4:SetTargetRange(0,1)
-    e4:SetCondition(function(e)
-                        return Duel.IsTurnPlayer(1-e:GetHandlerPlayer())
-                            end)
-    c:RegisterEffect(e4)
     --During your Main Phase: You can Special Summon any number of Dragon Monster from your GY and/or Banishment,
     --then destroy this card, and if you do, skip your next Battle Phase
     local e5=Effect.CreateEffect(c)
@@ -83,7 +59,7 @@ function s.initial_effect(c)
     e5:SetOperation(s.spPenop)
     c:RegisterEffect(e5)
     
-    -- Monster Effect --
+    -------------------- Monster Effect --------------------
     
     --This card's name becomes "Supreme King Dragon Z-ARC" while on the field
     local e8=Effect.CreateEffect(c)
@@ -130,42 +106,85 @@ function s.initial_effect(c)
     e12:SetTarget(function(e,c)
                         return c:IsControler(e:GetHandlerPlayer()) and c:IsRace(RACE_DRAGON)end)
     c:RegisterEffect(e12)
-    --While there are other Fusion, Synchro, eXceed, and Pendulum Dragon Monster on your Field,
-    --your opponent cannot activate Spells/Traps Card from their Hand and its effect from their GY
-    local e13=Effect.CreateEffect(c)
-    e13:SetType(EFFECT_TYPE_FIELD)
-    e13:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-    e13:SetCode(EFFECT_CANNOT_ACTIVATE)
-    e13:SetRange(LOCATION_MZONE)
-    e13:SetTargetRange(0,1)
-    e13:SetCondition(s.actcon)
-    e13:SetValue(s.aclimit)
-    c:RegisterEffect(e13)
     --If this card destroys an opponent's monster by battle:
     --You can Special Summon up to 2 Dragon Monster from your Face-up Extra, GY, and/or Banishment
-    local e14=Effect.CreateEffect(c)
-    e14:SetDescription(aux.Stringid(id,2))
-    e14:SetCategory(CATEGORY_SPECIAL_SUMMON)
-    e14:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-    e14:SetProperty(EFFECT_FLAG_DELAY)
-    e14:SetCode(EVENT_BATTLE_DESTROYING)
-    e14:SetCondition(aux.bdocon)
-    e14:SetTarget(s.spDragontg)
-    e14:SetOperation(s.spDragonop)
-    c:RegisterEffect(e14)
+    local e13=Effect.CreateEffect(c)
+    e13:SetDescription(aux.Stringid(id,2))
+    e13:SetCategory(CATEGORY_SPECIAL_SUMMON)
+    e13:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+    e13:SetProperty(EFFECT_FLAG_DELAY)
+    e13:SetCode(EVENT_BATTLE_DESTROYING)
+    e13:SetCondition(aux.bdocon)
+    e13:SetTarget(s.spDragontg)
+    e13:SetOperation(s.spDragonop)
+    c:RegisterEffect(e13)
     --If this card is in your GY or Banishment: You can pay 4000 LP; Place this card in your Pendulum Zone
-    local e15=Effect.CreateEffect(c)
-    e15:SetDescription(aux.Stringid(id,0))
-    e15:SetCategory(CATEGORY_LEAVE_GRAVE)
-    e15:SetType(EFFECT_TYPE_IGNITION)
-    e15:SetRange(LOCATION_GRAVE|LOCATION_REMOVED)
-    e15:SetCost(s.pzcost)
-    e15:SetTarget(s.pztg)
-    e15:SetOperation(s.pzop)
-    c:RegisterEffect(e15)
+    local e14=Effect.CreateEffect(c)
+    e14:SetDescription(aux.Stringid(id,0))
+    e14:SetCategory(CATEGORY_LEAVE_GRAVE)
+    e14:SetType(EFFECT_TYPE_IGNITION)
+    e14:SetRange(LOCATION_GRAVE|LOCATION_REMOVED)
+    e14:SetCost(s.pzcost)
+    e14:SetTarget(s.pztg)
+    e14:SetOperation(s.pzop)
+    c:RegisterEffect(e14)
+    
+    -------------------- Floodgate Effect --------------------
+    
+    -- Pendulum Effect --
+    
+    --Your opponent cannot activate Monster effects in their Hand during their turn only
+    local e16=Effect.CreateEffect(c)
+    e16:SetType(EFFECT_TYPE_FIELD)
+    e16:SetCode(EFFECT_CANNOT_ACTIVATE)
+    e16:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+    e16:SetRange(LOCATION_PZONE)
+    e16:SetTargetRange(0,1)
+    e16:SetValue(function(e,re,tp) return tp==1-e:GetHandlerPlayer()
+            and re:IsActiveType(TYPE_MONSTER) and re:GetHandler():IsLocation(LOCATION_HAND)
+                end)
+    e16:SetCondition(function(e) return Duel.IsTurnPlayer(1-e:GetHandlerPlayer()) end)
+    c:RegisterEffect(e16)
+    --Your opponent cannot Set Spells/Traps card during their turn only
+    local e17=Effect.CreateEffect(c)
+    e17:SetType(EFFECT_TYPE_FIELD)
+    e17:SetCode(EFFECT_CANNOT_SSET)
+    e17:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+    e17:SetRange(LOCATION_PZONE)
+    e17:SetTargetRange(0,1)
+    e17:SetCondition(function(e)
+                        return Duel.IsTurnPlayer(1-e:GetHandlerPlayer())
+                            end)
+    c:RegisterEffect(e17)
+    
+    -- Monster Effect --
+    
+    --While there are other Fusion, Synchro, eXceed, and Pendulum Dragon Monster on your Field,
+    --your opponent cannot activate Spells/Traps cards and Monsters effect fromm their Hand, and its effects from their GY
+    local e18=Effect.CreateEffect(c)
+    e18:SetType(EFFECT_TYPE_FIELD)
+    e18:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+    e18:SetCode(EFFECT_CANNOT_ACTIVATE)
+    e18:SetRange(LOCATION_MZONE)
+    e18:SetTargetRange(0,1)
+    e18:SetCondition(s.actcon)
+    e18:SetValue(s.aclimit)
+    c:RegisterEffect(e18)
+    --also they cannot Set Spells/Traps cards
+    local e19=Effect.CreateEffect(c)
+    e19:SetType(EFFECT_TYPE_FIELD)
+    e19:SetCode(EFFECT_CANNOT_SSET)
+    e19:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+    e19:SetRange(LOCATION_MZONE)
+    e19:SetTargetRange(0,1)
+    e19:SetCondition(s.actcon)
+    c:RegisterEffect(e19)
+    
 end
 s.listed_series={0xf8,0x20f8}
 s.listed_names={76794549}
+
+-------------------- Summon Procedure --------------------
 
 --fusion material
 function s.fscon(e,g,gc,chkfnf)
@@ -238,6 +257,8 @@ function s.splimit(e,se,sp,st)
         or code==611100502
 end
 
+-------------------- Pendulum Effect --------------------
+
 --During your Main Phase: You can Special Summon any number of Dragon Monster from your GY and/or Banishment,
 --then destroy this card, and if you do, skip your next Battle Phase
 function s.spPenfilter(c,e,tp)
@@ -277,6 +298,8 @@ function s.spPenop(e,tp,eg,ep,ev,re,r,rp)
     end
 end
 
+-------------------- Monster Effect --------------------
+
 --If this card is Special Summoned: You can send all Monsters your opponent controls to the GY
 function s.sendgycost(e,tp,eg,ep,ev,re,r,rp,chk)
     local c=e:GetHandler()
@@ -303,35 +326,6 @@ end
 --also unaffected by other cards' effects
 function s.immunefilter(e,te)
     return te:GetOwner()~=e:GetOwner()
-end
-
---While there are other Fusion, Synchro, eXceed, and Pendulum Dragon Monster on your Field,
---your opponent cannot activate Spells/Traps Card from their Hand and its effect from their GY
-function s.fusfilter(c) return c:IsFaceup() and c:IsType(TYPE_FUSION) and c:IsRace(RACE_DRAGON) end
-function s.synfilter(c) return c:IsFaceup() and c:IsType(TYPE_SYNCHRO) and c:IsRace(RACE_DRAGON) end
-function s.xyzfilter(c) return c:IsFaceup() and c:IsType(TYPE_XYZ) and c:IsRace(RACE_DRAGON) end
-function s.penfilter(c) return c:IsFaceup() and c:IsType(TYPE_PENDULUM) and c:IsRace(RACE_DRAGON) end
-
-function s.actcon(e)
-    local tp=e:GetHandlerPlayer()
-    local c=e:GetHandler()
-    return Duel.IsExistingMatchingCard(s.fusfilter,tp,LOCATION_MZONE,0,1,c)
-        and Duel.IsExistingMatchingCard(s.synfilter,tp,LOCATION_MZONE,0,1,c)
-        and Duel.IsExistingMatchingCard(s.xyzfilter,tp,LOCATION_MZONE,0,1,c)
-        and Duel.IsExistingMatchingCard(s.penfilter,tp,LOCATION_MZONE,0,1,c)
-end
-
-function s.aclimit(e,re,tp)
-    return (
-        -- Spell/Trap Card activated from hand
-        (re:IsHasType(EFFECT_TYPE_ACTIVATE)
-            and re:IsActiveType(TYPE_SPELL+TYPE_TRAP)
-            and re:GetHandler():IsLocation(LOCATION_HAND))
-        or
-        -- Spell/Trap effects activated from GY
-        ((re:GetActivateLocation() & LOCATION_GRAVE) ~= 0
-            and re:IsActiveType(TYPE_SPELL+TYPE_TRAP))
-    )
 end
 
 --If this card destroys an opponent's monster by battle:
@@ -421,7 +415,49 @@ function s.pzop(e,tp,eg,ep,ev,re,r,rp)
     end
 end
 
+-------------------- Floodgate Effect --------------------
 
+--Condition: While there are other Fusion, Synchro, eXceed, and Pendulum Dragon Monster on your Field
+function s.fusfilter(c) return c:IsFaceup() and c:IsType(TYPE_FUSION) and c:IsRace(RACE_DRAGON) end
+function s.synfilter(c) return c:IsFaceup() and c:IsType(TYPE_SYNCHRO) and c:IsRace(RACE_DRAGON) end
+function s.xyzfilter(c) return c:IsFaceup() and c:IsType(TYPE_XYZ) and c:IsRace(RACE_DRAGON) end
+function s.penfilter(c) return c:IsFaceup() and c:IsType(TYPE_PENDULUM) and c:IsRace(RACE_DRAGON) end
+function s.actcon(e)
+    local tp=e:GetHandlerPlayer()
+    local c=e:GetHandler()
+    return Duel.IsExistingMatchingCard(s.fusfilter,tp,LOCATION_MZONE,0,1,c)
+        and Duel.IsExistingMatchingCard(s.synfilter,tp,LOCATION_MZONE,0,1,c)
+        and Duel.IsExistingMatchingCard(s.xyzfilter,tp,LOCATION_MZONE,0,1,c)
+        and Duel.IsExistingMatchingCard(s.penfilter,tp,LOCATION_MZONE,0,1,c)
+end
 
+--your opponent cannot activate Spells/Traps cards and Monsters effect fromm their Hand, and its effects from their GY
+function s.aclimit(e,re,tp)
+    local loc=re:GetActivateLocation()
+    local typ=re:GetActiveType()
+    
+    -- Spell/Trap Card from Hand
+    if re:IsHasType(EFFECT_TYPE_ACTIVATE)
+        and re:IsActiveType(TYPE_SPELL+TYPE_TRAP)
+        and re:GetHandler():IsLocation(LOCATION_HAND) then
+        return true
+    end
+    
+    -- Monster Effect from Hand
+    if (loc & LOCATION_HAND) ~= 0
+        and (typ & TYPE_MONSTER) ~= 0 then
+        return true
+    end
+    
+    -- All effects from GY
+    if (loc & LOCATION_GRAVE) ~= 0 then
+        return true
+    end
+    
+    return false
+end
 
-
+--also they cannot Set Spells/Traps cards
+function s.setlimit(e,c)
+    return c:IsSpellTrap()
+end
